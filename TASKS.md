@@ -429,67 +429,39 @@ Endpunkte in `backend/app/api/routes_export.py`:
 - Unsichere Events (confidence < 0.45) → unknown
 - scikit-learn zu requirements.txt hinzugefügt
 
-## Phase 7 — Agenten
+## Phase 7 — Agenten ✅
 
-### TASK-0701 — Agenten-Regeln definieren
+### TASK-0701 — Agenten-Regeln definieren ✅
 
-Datei:
+`AGENTS.md` existiert mit Sicherheitszonen Grün/Gelb/Rot, Rollen für Claude Code und OpenClaw,
+Agenten-Review-Checkliste und Standard-Prompt.
 
-```text
-AGENTS.md
-```
+### TASK-0702 — Claude-Code-Workflow standardisieren ✅
 
-### TASK-0702 — Claude-Code-Workflow standardisieren
+In `AGENTS.md` dokumentiert:
+- Schritt 1: Lesen → Schritt 2: Plan (Gelb-Zone, Freigabe nötig) → Schritt 3: Diff →
+  Schritt 4: Test → Schritt 5: Dokumentation → Schritt 6: Commit
 
-Regeln:
+### TASK-0703 — Agent darf Markdown pflegen ✅
 
-- zuerst Plan
-- dann Diff
-- dann Test
-- dann Dokumentation
+In `AGENTS.md` dokumentiert:
+- Grün: TASKS.md abhaken, README/docs ergänzen, ARCHITECTURE.md präzisieren
+- Gelb: Architekturentscheidungen, Routinen, Roadmap-Prioritäten ändern
+- Rot: Secrets lesen, Tasks löschen, Force-Commits
 
-### TASK-0703 — Agent darf Markdown pflegen
+## Phase 8 — Betrieb ✅
 
-Erlaubt:
+### TASK-0801 — Tagesroutine definieren ✅
 
-- Docs aktualisieren
-- Tasks abhaken
-- Entscheidungen dokumentieren
+In `OPERATIONS.md`: 6-Schritte-Tagesroutine (Zustand prüfen → Task wählen → Umsetzen →
+Testen → Dokumentieren → Commit), inkl. 10 Clockwork-Regeln.
 
-Nicht erlaubt ohne Freigabe:
+### TASK-0802 — Weekly Review ✅
 
-- Datenbankmigration
-- Security-Änderungen
-- Löschen von Daten
-- grosse Refactorings
+In `OPERATIONS.md`: offene Tasks, ARCHITECTURE.md, ROADMAP.md, technische Schulden,
+Sensorstatus, Datenqualität, Labels prüfen.
 
-## Phase 8 — Betrieb
+### TASK-0803 — Monatsreview ✅
 
-### TASK-0801 — Tagesroutine definieren
-
-Datei:
-
-```text
-OPERATIONS.md
-```
-
-### TASK-0802 — Weekly Review
-
-Prüfen:
-
-- offene Tasks
-- neue Daten
-- Sensorstatus
-- Fehler
-- Dokumentation
-- technische Schulden
-
-### TASK-0803 — Monatsreview
-
-Prüfen:
-
-- Modellqualität
-- Datenqualität
-- Sensor-Kalibrierung
-- Deployment
-- Datenschutz
+In `OPERATIONS.md`: Was funktioniert real, Sensor-Qualität, schwierige Klassen,
+Automatisierung vs. Chaos, Agenten-Nutzen.
