@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LärmWächter</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="src/styles.css" />
+</head>
+<body>
+  <header>
+    <h1>🔊 LärmWächter</h1>
+    <span style="font-size:0.75rem;color:#aaa;">Urban Noise Mapper · Biel/Bienne</span>
+  </header>
+
+  <div id="controls">
+    <label>Klasse:
+      <select id="filter-class">
+        <option value="">Alle</option>
+        <option value="auto">🚗 Auto</option>
+        <option value="poser_engine_rev">🏎️ Poser</option>
+        <option value="bus">🚌 Bus</option>
+        <option value="garbage_truck">🚛 Müllauto</option>
+        <option value="street_cleaner">🧹 Strassenwaschauto</option>
+        <option value="humans">👥 Menschen</option>
+        <option value="music_event">🎵 Musik/Fest</option>
+        <option value="construction">🏗️ Baustelle</option>
+        <option value="birds">🐦 Vögel</option>
+        <option value="unknown">❓ Unbekannt</option>
+      </select>
+    </label>
+
+    <label>Zeitraum:
+      <select id="filter-period">
+        <option value="">Alle</option>
+        <option value="1h">Letzte Stunde</option>
+        <option value="24h">Letzte 24h</option>
+        <option value="7d">Letzte 7 Tage</option>
+      </select>
+    </label>
+
+    <label>Min. dB:
+      <input id="filter-mindb" type="number" min="0" max="140" placeholder="z.B. 70" style="width:80px" />
+    </label>
+
+    <button id="btn-load">Aktualisieren</button>
+
+    <span id="status">—</span>
+  </div>
+
+  <div id="map"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
