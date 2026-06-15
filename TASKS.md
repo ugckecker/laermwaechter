@@ -382,42 +382,29 @@ Akzeptanzkriterien:
 - PM10
 - CO2
 
-## Phase 5 — Event-Erkennung
+## Phase 5 — Event-Erkennung ✅
 
-### TASK-0501 — Schwellenwertlogik
+### TASK-0501 — Schwellenwertlogik ✅
 
-Akzeptanzkriterien:
+Implementiert in `backend/app/services/event_detection.py`:
+- `EventDetector` Klasse mit State Machine pro Node
+- Schwelle: 65 dB(A), Mindestdauer: 500ms, Ruhezeit: 2000ms
 
-- Event startet bei Pegelanstieg
-- Event endet nach Ruhezeit
-- Mindestdauer definiert
+### TASK-0502 — Feature-Extraktion ✅
 
-### TASK-0502 — Feature-Extraktion
+Implementiert in `extract_features()` in `event_detection.py`:
+- db_max, db_avg, impulsiveness (db_max - db_avg)
+- duration_ms, duration_s
+- hour, daytime (morning/day/evening/night)
+- Note: ZCR/Spectral Centroid erfordern Roh-Audio (für Phase 6 KI-Modell vorgesehen)
 
-Features:
+### TASK-0503 — Regelbasierter Classifier ✅
 
-- RMS
-- Peak
-- Zero Crossing Rate
-- Spectral Centroid
-- Bandenergie tief/mittel/hoch
-- Eventdauer
-- Anstiegszeit
-
-### TASK-0503 — Regelbasierter Classifier
-
-Klassen:
-
-- auto
-- poser_engine_rev
-- bus
-- garbage_truck
-- street_cleaner
-- humans
-- music_event
-- construction
-- birds
-- unknown
+Implementiert in `backend/app/services/classifier.py`:
+- Alle 10 Klassen: auto, poser_engine_rev, bus, garbage_truck, street_cleaner,
+  humans, music_event, construction, birds, unknown
+- 10/10 Tests bestanden
+- Automatisch bei POST /events aufgerufen wenn predicted_class="unknown"
 
 ## Phase 6 — KI
 

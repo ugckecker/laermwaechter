@@ -1,3 +1,4 @@
+import json
 from datetime import datetime
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException
@@ -5,17 +6,39 @@ from sqlmodel import Session, select
 from app.db.database import get_session
 from app.db.models import Event
 from app.schemas.event import EventCreate, EventLabel
+from app.services.event_detection import extract_features
+from app.services.classifier import classify
 
 router = APIRouter(prefix="/events", tags=["events"])
 
 
 @router.post("", status_code=201)
 def create_event(payload: EventCreate, session: Session = Depends(get_session)):
-    event = Event(**payload.model_dump())
+    data = payload.model_dump()
+
+    # Klassifikation nachholen falls Sensor "unknown" liefert oder kein Ergebnis
+    if data.get("predicted_class", "unknown") == "unknown":
+        try:
+            start = datetime.fromisoformat(str(data["start_time"]).replace("Z", "+00:00"))
+        except Exception:
+            start = None
+        feats = extract_features(
+            db_max=data.get("db_max", 0.0),
+            db_avg=data.get("db_avg", 0.0),
+            duration_ms=data.get("duration_ms", 0),
+            start_time=start,
+        )
+        cls, conf = classify(feats)
+        data["predicted_class"] = cls
+        if data.get("confidence") is None:
+            data["confidence"] = conf
+        data["features_json"] = json.dumps(feats)
+
+    event = Event(**data)
     session.add(event)
     session.commit()
     session.refresh(event)
-    return {"id": event.id, "node_id": event.node_id}
+    return {"id": event.id, "node_id": event.node_id, "predicted_class": event.predicted_class}
 
 
 @router.get("")
