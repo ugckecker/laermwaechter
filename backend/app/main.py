@@ -1,6 +1,9 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from app.db.database import create_db
+from app.api.routes_nodes import router as nodes_router
+from app.api.routes_measurements import router as measurements_router
+from app.api.routes_events import router as events_router
 
 
 @asynccontextmanager
@@ -10,6 +13,10 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="LärmWächter API", version="0.1.0", lifespan=lifespan)
+
+app.include_router(nodes_router)
+app.include_router(measurements_router)
+app.include_router(events_router)
 
 
 @app.get("/health")
