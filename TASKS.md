@@ -1,0 +1,512 @@
+# TASKS.md
+
+# LärmWächter — Taskliste
+
+## Arbeitsregel
+
+Jeder Task ist klein, testbar und reversibel.
+
+Keine grossen Umbauten.
+Keine neuen Features ohne Test.
+Keine KI, bevor API + DB + Karte stabil sind.
+
+## Phase 0 — Projektordnung
+
+### TASK-0001 — Projektordner prüfen
+
+Ziel:
+Sicherstellen, dass nicht im Windows-Systemordner gearbeitet wird.
+
+Akzeptanzkriterien:
+
+- Projekt liegt nicht unter `C:\Windows`.
+- Projektordner heisst z. B. `laermwaechter`.
+- README.md existiert.
+
+Test:
+
+```powershell
+Get-Location
+Get-ChildItem
+```
+
+oder:
+
+```bash
+pwd
+ls
+```
+
+### TASK-0002 — Basisdateien anlegen
+
+Dateien:
+
+- README.md
+- ARCHITECTURE.md
+- ROADMAP.md
+- TASKS.md
+- KNOWLEDGE_SYSTEM.md
+- AGENTS.md
+- OPERATIONS.md
+
+Akzeptanzkriterien:
+
+- alle Dateien liegen im Projektroot
+- keine Code-Dateien verändert
+
+### TASK-0003 — Git initialisieren
+
+```bash
+git init
+git add README.md ARCHITECTURE.md ROADMAP.md TASKS.md KNOWLEDGE_SYSTEM.md AGENTS.md OPERATIONS.md
+git commit -m "Add project operating documents"
+```
+
+Akzeptanzkriterien:
+
+- `git status` ist sauber
+
+## Phase 1 — Backend MVP
+
+### TASK-0101 — Backend-Ordnerstruktur erstellen
+
+```text
+backend/
+  app/
+    main.py
+    api/
+    core/
+    db/
+    schemas/
+    services/
+  tests/
+```
+
+Akzeptanzkriterien:
+
+- Ordner existieren
+- keine Businesslogik implementiert
+
+### TASK-0102 — Python Environment erstellen
+
+```bash
+python -m venv .venv
+```
+
+Aktivieren:
+
+Windows:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+WSL/Linux:
+
+```bash
+source .venv/bin/activate
+```
+
+Akzeptanzkriterien:
+
+- `python --version` funktioniert
+- virtuelle Umgebung aktiv
+
+### TASK-0103 — Minimal-Abhängigkeiten installieren
+
+```bash
+pip install fastapi uvicorn sqlmodel pytest
+pip freeze > requirements.txt
+```
+
+Akzeptanzkriterien:
+
+- requirements.txt existiert
+- keine unnötigen Pakete
+
+### TASK-0104 — Health Endpoint bauen
+
+Datei:
+
+```text
+backend/app/main.py
+```
+
+Endpoint:
+
+```text
+GET /health
+```
+
+Antwort:
+
+```json
+{"status":"ok"}
+```
+
+Test:
+
+```bash
+uvicorn app.main:app --reload
+curl http://localhost:8000/health
+```
+
+### TASK-0105 — SQLite-Verbindung einrichten
+
+Dateien:
+
+```text
+backend/app/db/database.py
+backend/app/db/models.py
+```
+
+Akzeptanzkriterien:
+
+- SQLite-Datei wird erzeugt
+- DB-Verbindung funktioniert
+- keine Tabellen ausser geplanten Basismodellen
+
+### TASK-0106 — Node-Modell erstellen
+
+Felder:
+
+- id
+- node_id
+- name
+- lat
+- lon
+- location_label
+- created_at
+- last_seen_at
+- status
+
+Akzeptanzkriterien:
+
+- Tabelle wird erzeugt
+- Test-Node kann gespeichert werden
+
+### TASK-0107 — Measurement-Modell erstellen
+
+Felder:
+
+- node_id
+- timestamp
+- lat
+- lon
+- db_a
+- db_peak
+- rms
+- pm25
+- pm10
+- co2
+- voc_index
+- temperature
+- humidity
+
+Akzeptanzkriterien:
+
+- Messwert kann gespeichert werden
+- fehlende Luftdaten sind erlaubt
+
+### TASK-0108 — Event-Modell erstellen
+
+Felder:
+
+- node_id
+- start_time
+- end_time
+- lat
+- lon
+- duration_ms
+- db_max
+- db_avg
+- predicted_class
+- confidence
+- features_json
+- review_status
+- human_label_optional
+
+Akzeptanzkriterien:
+
+- Event kann gespeichert werden
+- Event kann abgefragt werden
+
+## Phase 2 — API
+
+### TASK-0201 — POST /nodes/register
+
+Akzeptanzkriterien:
+
+- neuer Node wird gespeichert
+- existierender Node wird aktualisiert
+- ungültige Koordinaten werden abgelehnt
+
+### TASK-0202 — POST /measurements
+
+Akzeptanzkriterien:
+
+- Messwert wird gespeichert
+- unbekannter Node wird abgelehnt oder automatisch registriert, je nach Beschluss
+- Timestamp wird validiert
+
+### TASK-0203 — GET /measurements/recent
+
+Akzeptanzkriterien:
+
+- letzte Messwerte werden geliefert
+- Limit-Parameter funktioniert
+
+### TASK-0204 — POST /events
+
+Akzeptanzkriterien:
+
+- Event wird gespeichert
+- Klasse darf `unknown` sein
+- Confidence liegt zwischen 0 und 1
+
+### TASK-0205 — GET /events
+
+Filter:
+
+- from
+- to
+- node_id
+- class
+- min_db
+
+Akzeptanzkriterien:
+
+- Filter funktionieren
+- leere Resultate liefern `[]`
+
+### TASK-0206 — PATCH /events/{id}/label
+
+Akzeptanzkriterien:
+
+- menschliches Label wird gespeichert
+- review_status wird aktualisiert
+
+## Phase 3 — Karte
+
+### TASK-0301 — Frontend-Ordner erstellen
+
+```text
+frontend/
+  index.html
+  src/
+    main.js
+    api.js
+    map.js
+    styles.css
+```
+
+### TASK-0302 — Leaflet-Karte anzeigen
+
+Akzeptanzkriterien:
+
+- Karte lädt
+- Zentrum Biel/Bienne
+- Zoom sinnvoll
+
+### TASK-0303 — Dummy-Events anzeigen
+
+Akzeptanzkriterien:
+
+- Marker sichtbar
+- Popup zeigt Klasse, dB, Zeit
+
+### TASK-0304 — API-Events anzeigen
+
+Akzeptanzkriterien:
+
+- Frontend ruft `/events`
+- Marker aus echten API-Daten
+
+### TASK-0305 — Filter einbauen
+
+Filter:
+
+- Klasse
+- Zeitraum
+- min dB
+
+Akzeptanzkriterien:
+
+- Filter verändert sichtbare Marker
+
+## Phase 4 — Sensoren
+
+### TASK-0401 — Sensor-Datenvertrag definieren
+
+Datei:
+
+```text
+docs/SENSOR_PROTOCOL.md
+```
+
+Inhalt:
+
+- JSON Format
+- Pflichtfelder
+- optionale Felder
+- Fehlercodes
+
+### TASK-0402 — ESP32 Minimal-Sender
+
+Akzeptanzkriterien:
+
+- sendet Dummy-dB-Werte
+- Server speichert Daten
+
+### TASK-0403 — Mikrofon-Messung integrieren
+
+Akzeptanzkriterien:
+
+- RMS wird gelesen
+- einfache dB-Schätzung vorhanden
+- Kalibrierung als TODO markiert
+
+### TASK-0404 — Luftsensor BME280 integrieren
+
+Akzeptanzkriterien:
+
+- Temperatur
+- Feuchtigkeit
+- Druck optional
+
+### TASK-0405 — Luftsensor SPS30/SCD41 integrieren
+
+Akzeptanzkriterien:
+
+- PM2.5
+- PM10
+- CO2
+
+## Phase 5 — Event-Erkennung
+
+### TASK-0501 — Schwellenwertlogik
+
+Akzeptanzkriterien:
+
+- Event startet bei Pegelanstieg
+- Event endet nach Ruhezeit
+- Mindestdauer definiert
+
+### TASK-0502 — Feature-Extraktion
+
+Features:
+
+- RMS
+- Peak
+- Zero Crossing Rate
+- Spectral Centroid
+- Bandenergie tief/mittel/hoch
+- Eventdauer
+- Anstiegszeit
+
+### TASK-0503 — Regelbasierter Classifier
+
+Klassen:
+
+- auto
+- poser_engine_rev
+- bus
+- garbage_truck
+- street_cleaner
+- humans
+- music_event
+- construction
+- birds
+- unknown
+
+## Phase 6 — KI
+
+### TASK-0601 — Label-Workflow
+
+Akzeptanzkriterien:
+
+- Event kann manuell gelabelt werden
+- Label-Historie bleibt erhalten
+
+### TASK-0602 — Dataset-Export
+
+Format:
+
+```text
+datasets/
+  events.csv
+  features.csv
+  labels.csv
+```
+
+### TASK-0603 — Basismodell evaluieren
+
+Akzeptanzkriterien:
+
+- Modell liefert Klasse + Confidence
+- Unsichere Events bleiben unknown
+
+## Phase 7 — Agenten
+
+### TASK-0701 — Agenten-Regeln definieren
+
+Datei:
+
+```text
+AGENTS.md
+```
+
+### TASK-0702 — Claude-Code-Workflow standardisieren
+
+Regeln:
+
+- zuerst Plan
+- dann Diff
+- dann Test
+- dann Dokumentation
+
+### TASK-0703 — Agent darf Markdown pflegen
+
+Erlaubt:
+
+- Docs aktualisieren
+- Tasks abhaken
+- Entscheidungen dokumentieren
+
+Nicht erlaubt ohne Freigabe:
+
+- Datenbankmigration
+- Security-Änderungen
+- Löschen von Daten
+- grosse Refactorings
+
+## Phase 8 — Betrieb
+
+### TASK-0801 — Tagesroutine definieren
+
+Datei:
+
+```text
+OPERATIONS.md
+```
+
+### TASK-0802 — Weekly Review
+
+Prüfen:
+
+- offene Tasks
+- neue Daten
+- Sensorstatus
+- Fehler
+- Dokumentation
+- technische Schulden
+
+### TASK-0803 — Monatsreview
+
+Prüfen:
+
+- Modellqualität
+- Datenqualität
+- Sensor-Kalibrierung
+- Deployment
+- Datenschutz
