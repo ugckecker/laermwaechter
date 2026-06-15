@@ -5,6 +5,7 @@ from app.db.database import create_db
 from app.api.routes_nodes import router as nodes_router
 from app.api.routes_measurements import router as measurements_router
 from app.api.routes_events import router as events_router
+from app.api.routes_export import router as export_router
 
 
 @asynccontextmanager
@@ -25,6 +26,7 @@ app.add_middleware(
 app.include_router(nodes_router)
 app.include_router(measurements_router)
 app.include_router(events_router)
+app.include_router(export_router)
 
 
 @app.get("/health")

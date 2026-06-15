@@ -51,3 +51,14 @@ class Event(SQLModel, table=True):
     features_json: Optional[str] = None
     review_status: str = Field(default="pending")
     human_label: Optional[str] = None
+
+
+class LabelHistory(SQLModel, table=True):
+    __tablename__ = "label_history"
+    id: Optional[int] = Field(default=None, primary_key=True)
+    event_id: int = Field(index=True)
+    changed_at: datetime = Field(default_factory=utcnow)
+    old_label: Optional[str] = None
+    new_label: Optional[str] = None
+    old_status: Optional[str] = None
+    new_status: Optional[str] = None

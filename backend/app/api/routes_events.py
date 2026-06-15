@@ -4,7 +4,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, select
 from app.db.database import get_session
-from app.db.models import Event
+from app.db.models import Event, LabelHistory
 from app.schemas.event import EventCreate, EventLabel
 from app.services.event_detection import extract_features
 from app.services.classifier import classify
@@ -69,9 +69,31 @@ def label_event(event_id: int, payload: EventLabel, session: Session = Depends(g
     event = session.get(Event, event_id)
     if not event:
         raise HTTPException(status_code=404, detail="Event nicht gefunden")
+
+    history = LabelHistory(
+        event_id=event_id,
+        old_label=event.human_label,
+        new_label=payload.human_label,
+        old_status=event.review_status,
+        new_status=payload.review_status,
+    )
+    session.add(history)
+
     event.human_label = payload.human_label
     event.review_status = payload.review_status
     session.add(event)
     session.commit()
     session.refresh(event)
     return {"id": event.id, "human_label": event.human_label, "review_status": event.review_status}
+
+
+@router.get("/{event_id}/history")
+def get_label_history(event_id: int, session: Session = Depends(get_session)):
+    if not session.get(Event, event_id):
+        raise HTTPException(status_code=404, detail="Event nicht gefunden")
+    history = session.exec(
+        select(LabelHistory)
+        .where(LabelHistory.event_id == event_id)
+        .order_by(LabelHistory.changed_at)
+    ).all()
+    return history

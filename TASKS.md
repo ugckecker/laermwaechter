@@ -406,32 +406,28 @@ Implementiert in `backend/app/services/classifier.py`:
 - 10/10 Tests bestanden
 - Automatisch bei POST /events aufgerufen wenn predicted_class="unknown"
 
-## Phase 6 — KI
+## Phase 6 — KI ✅
 
-### TASK-0601 — Label-Workflow
+### TASK-0601 — Label-Workflow ✅
 
-Akzeptanzkriterien:
+- `LabelHistory` Tabelle in models.py
+- PATCH /events/{id}/label schreibt History-Eintrag bei jeder Änderung
+- GET /events/{id}/history liefert komplette Label-Historie
 
-- Event kann manuell gelabelt werden
-- Label-Historie bleibt erhalten
+### TASK-0602 — Dataset-Export ✅
 
-### TASK-0602 — Dataset-Export
+Endpunkte in `backend/app/api/routes_export.py`:
+- GET /export/events.csv — alle Events mit Metadaten
+- GET /export/features.csv — extrahierte Features (aus features_json)
+- GET /export/labels.csv — nur manuell gelabelte Events (Trainingsdaten)
 
-Format:
+### TASK-0603 — Basismodell evaluieren ✅
 
-```text
-datasets/
-  events.csv
-  features.csv
-  labels.csv
-```
-
-### TASK-0603 — Basismodell evaluieren
-
-Akzeptanzkriterien:
-
-- Modell liefert Klasse + Confidence
-- Unsichere Events bleiben unknown
+- `ml/train_model.py` — RandomForest, Kreuzvalidierung, Feature-Importance, speichert ml/model.pkl
+- `backend/app/services/ml_classifier.py` — lädt model.pkl, Fallback auf Regel-Classifier
+- `classify_best(features)` → (class, confidence, source="ml"|"rules")
+- Unsichere Events (confidence < 0.45) → unknown
+- scikit-learn zu requirements.txt hinzugefügt
 
 ## Phase 7 — Agenten
 
