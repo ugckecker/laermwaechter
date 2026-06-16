@@ -6,6 +6,7 @@ from app.api.routes_nodes import router as nodes_router
 from app.api.routes_measurements import router as measurements_router
 from app.api.routes_events import router as events_router
 from app.api.routes_export import router as export_router
+from app.api.routes_noise import router as noise_router
 
 
 @asynccontextmanager
@@ -27,6 +28,7 @@ app.include_router(nodes_router)
 app.include_router(measurements_router)
 app.include_router(events_router)
 app.include_router(export_router)
+app.include_router(noise_router)
 
 
 @app.get("/health")

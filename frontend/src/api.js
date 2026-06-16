@@ -1,4 +1,4 @@
-const API_BASE = "http://localhost:8000";
+const API_BASE = "http://192.168.1.239:5000";
 
 export async function fetchEvents({ fromTime, toTime, nodeId, predictedClass, minDb } = {}) {
   const params = new URLSearchParams();

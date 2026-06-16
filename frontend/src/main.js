@@ -37,3 +37,4 @@ async function load() {
 document.getElementById("btn-load").addEventListener("click", load);
 
 load();
+setInterval(load, 30000);
